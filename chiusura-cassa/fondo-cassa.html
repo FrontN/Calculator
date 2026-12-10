@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fondo Cassa">
+<title>Fondo cassa &mdash; inizio turno</title>
+<style>
+  :root{--bg:#0f1621;--card:#17202e;--card2:#1d2838;--line:#2a3850;
+    --txt:#eef3fb;--muted:#9fb0c8;--accent:#4ea1ff;--green:#39d98a;--amber:#ffc24b;--red:#ff6b6b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:12px 14px 40px;max-width:720px;margin:0 auto}
+  .nav{display:flex;gap:8px;margin:2px 0 14px}
+  .nav a{flex:1;text-align:center;padding:11px;border-radius:12px;text-decoration:none;
+    font-size:15px;font-weight:600;border:1px solid var(--line);color:var(--muted);background:var(--card)}
+  .nav a.on{color:var(--txt);border-color:var(--accent);background:var(--card2)}
+  h1{font-size:20px;margin:2px 2px 12px;font-weight:700}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin-bottom:14px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:2px 2px 10px;font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .lab{width:150px;font-size:15px;font-weight:600}
+  .lab small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .mult{color:var(--muted);font-size:14px;width:14px;text-align:center}
+  input{flex:1;min-width:0;width:100%;background:var(--card2);border:1px solid var(--line);
+    color:var(--txt);font-size:20px;font-weight:600;text-align:right;padding:10px;border-radius:11px;outline:none}
+  input:focus{border-color:var(--accent)}
+  .sub{width:96px;text-align:right;font-size:16px;font-weight:600}
+  .big{display:flex;justify-content:space-between;align-items:center;padding:16px;border-radius:14px;margin-bottom:10px;
+    background:linear-gradient(135deg,#1c2f4d,#16202e);border:1px solid #2f4d7a}
+  .big .l{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .big .v{font-size:28px;font-weight:800;color:var(--accent)}
+  .diff{text-align:center;font-size:17px;font-weight:700;padding:12px;border-radius:12px;margin-bottom:12px;border:1px solid var(--line)}
+  button.reset{width:100%;background:transparent;border:1px solid var(--line);color:var(--muted);
+    font-size:16px;padding:14px;border-radius:12px;font-weight:600}
+  button.reset:active{background:var(--card2)}
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="index.html">Chiusura</a>
+  <a class="on" href="fondo-cassa.html">Fondo cassa</a>
+</div>
+<h1>Conta fondo cassa &middot; inizio turno</h1>
+
+<div class="card">
+  <h2>Rotoli di monete</h2>
+  <div id="rotoli"></div>
+</div>
+
+<div class="card">
+  <h2>Monete sfuse (dai cambi)</h2>
+  <div id="monete"></div>
+</div>
+
+<div class="card">
+  <h2>Banconote</h2>
+  <div id="note"></div>
+</div>
+
+<div class="big">
+  <div class="l">Totale cassa</div>
+  <div class="v" id="tot">0,00 &euro;</div>
+</div>
+<div class="diff" id="diff">Obiettivo 490,00 &euro;</div>
+
+<button class="reset" id="reset">Azzera tutto</button>
+
+<script>
+  var TARGET=490;
+  var rotoli=[
+    ["Rotolo 1 cent","50 &times; 0,01",0.50],
+    ["Rotolo 5 cent","50 &times; 0,05",2.50],
+    ["Rotolo 10 cent","40 &times; 0,10",4.00],
+    ["Rotolo 20 cent","40 &times; 0,20",8.00],
+    ["Rotolo 50 cent","40 &times; 0,50",20.00],
+    ["Rotolo 1 &euro;","25 &times; 1",25.00],
+    ["Rotolo 2 &euro;","25 &times; 2",50.00]
+  ];
+  var monete=[["1 cent",0.01],["2 cent",0.02],["5 cent",0.05],["10 cent",0.10],
+    ["20 cent",0.20],["50 cent",0.50],["1 &euro;",1],["2 &euro;",2]];
+  var note=[["5 &euro;",5],["10 &euro;",10],["20 &euro;",20],["50 &euro;",50],["100 &euro;",100],["200 &euro;",200]];
+
+  function eur(n){return n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+  var idc=0;
+  function build(box,items,withSub){
+    items.forEach(function(it){
+      var val=it[withSub?2:1];
+      var sub=it[withSub?1:null];
+      var id='f'+(idc++);
+      var r=document.createElement('div');r.className='row';
+      r.innerHTML='<div class="lab">'+it[0]+(withSub?'<small>'+sub+' = '+eur(val)+'</small>':'')+'</div>'+
+        '<div class="mult">&times;</div>'+
+        '<input inputmode="numeric" id="'+id+'" data-v="'+val+'" placeholder="0">'+
+        '<div class="sub" data-sub="'+id+'">0,00 &euro;</div>';
+      box.appendChild(r);
+    });
+  }
+  build(document.getElementById('rotoli'),rotoli,true);
+  build(document.getElementById('monete'),monete,false);
+  build(document.getElementById('note'),note,false);
+
+  function calc(){
+    var tot=0;
+    document.querySelectorAll('input[data-v]').forEach(function(inp){
+      var q=parseInt(inp.value||'0',10);if(isNaN(q))q=0;
+      var v=parseFloat(inp.getAttribute('data-v'));
+      var s=q*v;tot+=s;
+      document.querySelector('[data-sub="'+inp.id+'"]').textContent=eur(s);
+    });
+    document.getElementById('tot').textContent=eur(tot);
+    var d=document.getElementById('diff');
+    var delta=+(tot-TARGET).toFixed(2);
+    if(Math.abs(delta)<0.005){d.textContent='✓ Cassa esatta: '+eur(TARGET);d.style.color='#39d98a';d.style.borderColor='#2b6b4a';}
+    else if(delta>0){d.textContent='Avanzano '+eur(delta)+' (obiettivo '+eur(TARGET)+')';d.style.color='#ffc24b';d.style.borderColor='#6b5a2b';}
+    else{d.textContent='Mancano '+eur(-delta)+' (obiettivo '+eur(TARGET)+')';d.style.color='#ff6b6b';d.style.borderColor='#6b2b2b';}
+  }
+  document.addEventListener('input',calc);
+  document.getElementById('reset').addEventListener('click',function(){
+    document.querySelectorAll('input').forEach(function(i){i.value='';});calc();
+  });
+  calc();
+</script>
+</body>
+</html>
