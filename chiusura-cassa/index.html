@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chiusura Cassa">
+<title>Chiusura Cassa</title>
+<style>
+  :root{
+    --bg:#0f1621; --card:#17202e; --card2:#1d2838; --line:#2a3850;
+    --txt:#eef3fb; --muted:#9fb0c8; --accent:#4ea1ff; --green:#39d98a; --amber:#ffc24b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{padding:16px 14px 40px;max-width:720px;margin:0 auto}
+  h1{font-size:22px;margin:4px 2px 14px;font-weight:700;letter-spacing:.2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 14px 6px;margin-bottom:16px}
+  .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--muted);margin:2px 2px 12px;font-weight:600}
+  .row{display:flex;align-items:center;gap:12px;padding:8px 2px;
+    border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .taglio{width:78px;font-size:20px;font-weight:700;color:var(--amber)}
+  .mult{color:var(--muted);font-size:15px;width:16px;text-align:center}
+  input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);
+    color:var(--txt);font-size:22px;font-weight:600;text-align:right;
+    padding:12px 12px;border-radius:12px;outline:none;width:100%}
+  input:focus{border-color:var(--accent)}
+  .sub{width:118px;text-align:right;font-size:18px;font-weight:600;color:var(--txt)}
+  .fieldlab{flex:1;font-size:17px;color:var(--txt)}
+  .big{display:flex;justify-content:space-between;align-items:center;
+    padding:16px 16px;border-radius:14px;margin-bottom:12px}
+  .big .lab{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .big .val{font-size:30px;font-weight:800}
+  .b-cash{background:linear-gradient(135deg,#17323f,#16222e);border:1px solid #2b5565}
+  .b-cash .val{color:var(--green)}
+  .b-tot{background:linear-gradient(135deg,#1c2f4d,#16202e);border:1px solid #2f4d7a}
+  .b-tot .val{color:var(--accent)}
+  .hint{color:var(--muted);font-size:13px;margin:2px 4px 14px;line-height:1.4}
+  button.reset{width:100%;background:transparent;border:1px solid var(--line);
+    color:var(--muted);font-size:16px;padding:14px;border-radius:12px;font-weight:600}
+  button.reset:active{background:var(--card2)}
+</style>
+</head>
+<body>
+<h1>Chiusura cassa</h1>
+
+<div class="card">
+  <h2>Banconote &mdash; quante ne hai per taglio</h2>
+  <div id="notes"></div>
+</div>
+
+<div class="card">
+  <h2>Altri contanti (facoltativo)</h2>
+  <div class="row">
+    <div class="fieldlab">Monete / spiccioli (&euro;)</div>
+    <input id="coins" inputmode="decimal" placeholder="0">
+  </div>
+</div>
+
+<div class="big b-cash">
+  <div class="lab">Prima parte &middot; Contanti</div>
+  <div class="val" id="outCash">0,00 &euro;</div>
+</div>
+<div class="hint">Questo &egrave; il numero da scrivere nella <b>prima parte (contanti)</b>: solo i contanti che esistono in cassa.</div>
+
+<div class="card">
+  <h2>Da aggiungere solo al totale</h2>
+  <div class="row">
+    <div class="fieldlab">Vincite gratta e vinci / ticket (&euro;)</div>
+    <input id="lotto" inputmode="decimal" placeholder="0">
+  </div>
+  <div class="row">
+    <div class="fieldlab">Carte di credito / bancomat (&euro;)</div>
+    <input id="cards" inputmode="decimal" placeholder="0">
+  </div>
+</div>
+
+<div class="big b-tot">
+  <div class="lab">Seconda parte &middot; Totale incassato</div>
+  <div class="val" id="outTot">0,00 &euro;</div>
+</div>
+<div class="hint">Totale incassato = contanti + gratta e vinci + carte. &Egrave; il numero da scrivere nella <b>seconda parte</b>.</div>
+
+<button class="reset" id="reset">Azzera tutto</button>
+
+<script>
+  var tagli=[200,100,50,20,10,5];
+  var notesBox=document.getElementById('notes');
+  tagli.forEach(function(t){
+    var r=document.createElement('div'); r.className='row';
+    r.innerHTML='<div class="taglio">'+t+' &euro;</div>'+
+      '<div class="mult">&times;</div>'+
+      '<input inputmode="numeric" data-val="'+t+'" placeholder="0">'+
+      '<div class="sub" data-sub="'+t+'">0,00 &euro;</div>';
+    notesBox.appendChild(r);
+  });
+  function eur(n){ return n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+  function num(id){ var v=parseFloat((document.getElementById(id).value||'0').replace(',','.')); return isNaN(v)?0:v; }
+  function calc(){
+    var cash=0;
+    document.querySelectorAll('#notes input').forEach(function(inp){
+      var q=parseInt(inp.value||'0',10); if(isNaN(q))q=0;
+      var val=parseInt(inp.getAttribute('data-val'),10);
+      var sub=q*val; cash+=sub;
+      document.querySelector('[data-sub="'+val+'"]').textContent=eur(sub);
+    });
+    cash+=num('coins');
+    var tot=cash+num('lotto')+num('cards');
+    document.getElementById('outCash').textContent=eur(cash);
+    document.getElementById('outTot').textContent=eur(tot);
+  }
+  document.addEventListener('input',calc);
+  document.getElementById('reset').addEventListener('click',function(){
+    document.querySelectorAll('input').forEach(function(i){i.value='';});
+    calc();
+  });
+  calc();
+</script>
+</body>
+</html>
