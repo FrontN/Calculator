@@ -21,16 +21,17 @@
     padding:14px 14px 6px;margin-bottom:16px}
   .card h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;
     color:var(--muted);margin:2px 2px 12px;font-weight:600}
-  .row{display:flex;align-items:center;gap:12px;padding:8px 2px;
+  .row{display:flex;align-items:center;gap:10px;padding:7px 2px;
     border-top:1px solid var(--line)}
   .row:first-of-type{border-top:none}
-  .taglio{width:78px;font-size:20px;font-weight:700;color:var(--amber)}
-  .mult{color:var(--muted);font-size:15px;width:16px;text-align:center}
+  .taglio{width:150px;font-size:20px;font-weight:700;color:var(--amber)}
+  .mult{color:var(--muted);font-size:14px;width:14px;text-align:center}
   input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);
-    color:var(--txt);font-size:22px;font-weight:600;text-align:right;
-    padding:12px 12px;border-radius:12px;outline:none;width:100%}
+    color:var(--txt);font-size:28px;font-weight:700;text-align:right;
+    padding:11px 14px;border-radius:12px;outline:none;width:100%}
+  input::placeholder{color:var(--muted);opacity:.75}
   input:focus{border-color:var(--accent)}
-  .sub{width:118px;text-align:right;font-size:18px;font-weight:600;color:var(--txt)}
+  .sub{width:96px;text-align:right;font-size:16px;font-weight:600;color:var(--txt)}
   .fieldlab{flex:1;font-size:17px;color:var(--txt)}
   .big{display:flex;justify-content:space-between;align-items:center;
     padding:16px 16px;border-radius:14px;margin-bottom:12px}
@@ -47,6 +48,17 @@
   .nav{display:flex;gap:8px;margin:2px 0 14px}
   .nav a{flex:1;text-align:center;padding:11px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:600;border:1px solid var(--line);color:var(--muted);background:var(--card)}
   .nav a.on{color:var(--txt);border-color:var(--accent);background:var(--card2)}
+  /* telefono: stesse misure delle caselle di fondo-cassa.html */
+  @media (max-width:560px){
+    .card{padding:14px 10px 6px}
+    .row{gap:8px}
+    .mult{display:none}
+    .taglio{width:116px;flex:none}
+    .sub{width:76px;flex:none;font-size:15px;white-space:nowrap}
+    input{padding:10px}
+    .big .val{white-space:nowrap}
+  }
+  @media (max-width:350px){input{font-size:24px;padding:12px 6px}}
 </style>
 </head>
 <body>
