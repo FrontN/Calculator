@@ -121,3 +121,7 @@ Author 👨‍💻
 FrontN - Developed as a deep dive into Python's functional programming and exception handling.
 
 Happy calculating! 🔢
+
+## Copyright
+
+Copyright © 2026 Front’N. Tutti i diritti riservati: vedi [`LICENSE`](LICENSE).
