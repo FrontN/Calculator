@@ -114,9 +114,6 @@ Support for multiple numbers in a single string (expression parsing)
 
 Constants support (Pi, e)
 
-Contributing 🤝
-Feel free to fork this repository and submit pull requests for any improvements!
-
 Author 👨‍💻
 FrontN - Developed as a deep dive into Python's functional programming and exception handling.
 
